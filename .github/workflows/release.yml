@@ -1,0 +1,58 @@
+name: Build & Release Portables
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller
+      - name: Build Windows portable
+        run: pyinstaller --onefile --noconsole --name DesktopDestroyer-Windows desktop_destroyer.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DesktopDestroyer-Windows
+          path: dist/DesktopDestroyer-Windows.exe
+
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller
+      - name: Build Linux portable
+        run: pyinstaller --onefile --name DesktopDestroyer-Linux desktop_destroyer.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DesktopDestroyer-Linux
+          path: dist/DesktopDestroyer-Linux
+
+  publish-release:
+    needs: [build-windows, build-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/DesktopDestroyer-Windows/DesktopDestroyer-Windows.exe
+            artifacts/DesktopDestroyer-Linux/DesktopDestroyer-Linux
