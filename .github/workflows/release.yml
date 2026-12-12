@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pyinstaller
       - name: Build Windows portable
-        run: pyinstaller --onefile --noconsole --name DesktopDestroyer-Windows desktop_destroyer.py
+        run: pyinstaller --onefile --noconsole --name DesktopDestroyer-Windows destroyer.py
       - uses: actions/upload-artifact@v4
         with:
           name: DesktopDestroyer-Windows
@@ -36,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pyinstaller
       - name: Build Linux portable
-        run: pyinstaller --onefile --name DesktopDestroyer-Linux desktop_destroyer.py
+        run: pyinstaller --onefile --name DesktopDestroyer-Linux destroyer.py
       - uses: actions/upload-artifact@v4
         with:
           name: DesktopDestroyer-Linux
